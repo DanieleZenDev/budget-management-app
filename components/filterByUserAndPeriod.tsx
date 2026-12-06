@@ -4,21 +4,6 @@ import BudgetForecasting from "@/pages/budgetForecasting/budgetForecasting";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { months } from "@/helpers/applicationData";
-// Lists the calendar month names used by the period selector.
-// const months = [
-// 	"January",
-// 	"February",
-// 	"March",
-// 	"April",
-// 	"May",
-// 	"June",
-// 	"July",
-// 	"August",
-// 	"September",
-// 	"October",
-// 	"November",
-// 	"December",
-// ];
 
 // Selects users and a calendar period, then passes those choices to the forecast view.
 export default function FilterByUserAndPeriod() {

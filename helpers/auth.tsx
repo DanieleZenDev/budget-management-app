@@ -1,5 +1,7 @@
 import {
 	BudgetForecastingUser,
+	BudgetForecastingData,
+	BudgetForecastingQuery,
 	ExpensesData,
 	HashedPassword,
 	IncomesData,
@@ -717,6 +719,52 @@ export async function getBudgetForecastingUsers(
 		const data: { users: BudgetForecastingUser[] } = await response.json();
 		return data.users;
 	} catch (error) {
-		console.error("There was a problem retrieving the forecasting users:", error);
+		console.error(
+			"There was a problem retrieving the forecasting users:",
+			error,
+		);
+	}
+}
+
+// Retrieves filtered expenses, incomes, and savings for the selected users and period.
+export async function getBudgetForecastingData(
+	accessToken: string | undefined,
+	filters: BudgetForecastingQuery,
+): Promise<BudgetForecastingData | undefined> {
+	// Check if the access token is available
+	if (!accessToken) {
+		console.error("Access token is missing or invalid.");
+		return;
+	}
+
+	try {
+		// Build URL query parameters
+		const queryParams = new URLSearchParams({
+			users: JSON.stringify(filters.selectedUsers),
+			year: String(filters.selectedYear),
+			month: filters.selectedMonth,
+		});
+
+		// Send authenticated request to retrieve forecast data
+		const response = await fetch(
+			`${baseUrl}/api/budgetForecasting/filteredExpenseByUsersAndPeriod?${queryParams}`,
+			{
+				headers: {
+					"Content-type": "application/json",
+					Authorization: `Bearer ${accessToken}`,
+				},
+			},
+		);
+		// Handle unsuccessful HTTP responses
+		if (!response.ok) {
+			throw new Error(
+				`Failed to retrieve budget forecasting data: ${response.status}`,
+			);
+		}
+		// Return the retrieved forecasting data
+		const forecastingData: BudgetForecastingData = await response.json();
+		return forecastingData;
+	} catch (error) {
+		console.error("There was a problem retrieving the forecast data:", error);
 	}
 }

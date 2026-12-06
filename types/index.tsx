@@ -89,3 +89,14 @@ export interface FilterByUserAndPeriodProps {
 	onYearChange: (selectedYear: number) => void;
 	onMonthChange: (selectedMonth: string) => void;
 }
+
+// Defines the filters required to retrieve budget records for selected users and period.
+export interface BudgetForecastingQuery extends BudgetForecastingFilters {}
+
+// Groups the matching expense, income, and saving records returned by the forecasting API.
+export interface BudgetForecastingData {
+	message: string;
+	expensesData: ExpensesData[];
+	incomesData: IncomesData[];
+	savingsData: SavingsData[];
+}

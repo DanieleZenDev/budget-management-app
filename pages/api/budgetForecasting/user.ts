@@ -11,25 +11,49 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
 	}
 
 	try {
-		//retrieve users from User table
-		const users = await prisma.user.findMany({
-			where: {
-				Name: { not: null },
-			},
-			select: { Name: true },
-			orderBy: { Name: "asc" },
-		});
+		const userId = req.userId.id;
 
-		// Extract names, trim whitespace and remove empty values
-		const userNames = users
-			.map((user) => user.Name?.trim())
-			.filter((name): name is string => Boolean(name));
+		// Retrieve distinct users from all financial tables
+		const [expenses, incomes, savings] = await Promise.all([
+			prisma.expenses.findMany({
+				where: { UserId: userId },
+				select: { User: true },
+				distinct: ["User"],
+			}),
 
-		// Remove duplicate names
-		const uniqueNames = [...new Set(userNames)];
+			prisma.incomes.findMany({
+				where: { UserId: userId },
+				select: { User: true },
+				distinct: ["User"],
+			}),
 
-		// Convert names into objects
-		const distinctUsers = uniqueNames.map((Name) => ({ Name }));
+			prisma.savings.findMany({
+				where: { UserId: userId },
+				select: { User: true },
+				distinct: ["User"],
+			}),
+		]);
+
+		// Combine users from all tables
+		const allUsers = [
+			...expenses.map(({ User }) => User),
+			...incomes.map(({ User }) => User),
+			...savings.map(({ User }) => User),
+		];
+
+		// Remove empty names and duplicates
+		const uniqueUsers = [
+			...new Set(
+				allUsers
+					.map((name) => name?.trim())
+					.filter((name): name is string => Boolean(name)),
+			),
+		];
+
+		// Format and sort users
+		const distinctUsers = uniqueUsers
+			.sort((a, b) => a.localeCompare(b))
+			.map((Name) => ({ Name }));
 
 		return res.status(200).json({ users: distinctUsers });
 	} catch (error) {
