@@ -66,3 +66,26 @@ export interface BudgetPanelData {
 	budgetImport: Prisma.Decimal | number;
 	budgetOperation: string;
 }
+
+// Shares the available user names returned by the budget forecasting endpoint.
+export interface BudgetForecastingUser {
+	Name: string;
+}
+
+// Describes the selected user or users and period sent to the forecast view.
+export interface BudgetForecastingFilters {
+	selectedUsers: string | string[];
+	selectedYear: number;
+	selectedMonth: string;
+}
+
+// Defines the filter state and loading callbacks used by the user and period selector.
+export interface FilterByUserAndPeriodProps {
+	users: BudgetForecastingUser[];
+	selectedUsers: string[];
+	selectedYear: number;
+	selectedMonth: string;
+	onUsersChange: (selectedUsers: string[]) => void;
+	onYearChange: (selectedYear: number) => void;
+	onMonthChange: (selectedMonth: string) => void;
+}

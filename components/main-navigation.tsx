@@ -26,6 +26,9 @@ const MainNavigation = () => {
 					<li>
 						<Link href="/expensesTrend">Expenses Trend</Link>
 					</li>
+					<li>
+						<Link href="/budgetForecasting">Budget Forecasting</Link>
+					</li>
 					{session && (
 						<div>
 							Signed in as {session?.user?.name} <br />

@@ -1,4 +1,5 @@
 import {
+	BudgetForecastingUser,
 	ExpensesData,
 	HashedPassword,
 	IncomesData,
@@ -691,5 +692,31 @@ export async function getExpensesIncidence(
 			"There was a problem in retrieving the incidence data:",
 			error,
 		);
+	}
+}
+
+// Retrieves user names for the budget forecasting filter using the signed-in session token.
+export async function getBudgetForecastingUsers(
+	accessToken: string | undefined,
+): Promise<BudgetForecastingUser[] | undefined> {
+	if (!accessToken) {
+		console.error("Access token is missing or invalid.");
+		return;
+	}
+
+	try {
+		const response = await fetch(`${baseUrl}/api/budgetForecasting/user`, {
+			headers: {
+				"Content-type": "application/json",
+				Authorization: `Bearer ${accessToken}`,
+			},
+		});
+		if (!response.ok) {
+			throw new Error("Network response was not ok");
+		}
+		const data: { users: BudgetForecastingUser[] } = await response.json();
+		return data.users;
+	} catch (error) {
+		console.error("There was a problem retrieving the forecasting users:", error);
 	}
 }
