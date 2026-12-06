@@ -100,3 +100,22 @@ export interface BudgetForecastingData {
 	incomesData: IncomesData[];
 	savingsData: SavingsData[];
 }
+
+// Defines the display fields prepared by BudgetForecasting for the summary cards.
+export interface BudgetSummaryRecord {
+	description?: string | null;
+	category?: string | null;
+	importAmount?: number | null;
+	user?: string | null;
+}
+
+// Supplies one prepared record to the card's reusable row renderer.
+export interface BudgetSummaryRecordProps {
+	record: BudgetSummaryRecord;
+}
+
+// Supplies prepared expense and income records to the presentational summary card.
+export interface BudgetSummaryCardProps {
+	expenseRecords: BudgetSummaryRecord[];
+	incomeRecords: BudgetSummaryRecord[];
+}

@@ -1,7 +1,12 @@
 import { getBudgetForecastingData } from "@/helpers/auth";
-import { BudgetForecastingFilters } from "@/types";
+import BudgetSummaryCard from "@/components/budgetSummaryCard";
+import {
+	BudgetForecastingData,
+	BudgetForecastingFilters,
+	BudgetSummaryRecord,
+} from "@/types";
 import { useSession } from "next-auth/react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 // Displays the user and period selected in the budget forecasting filter.
 export default function BudgetForecasting({
@@ -11,6 +16,8 @@ export default function BudgetForecasting({
 }: BudgetForecastingFilters) {
 	const { data: session } = useSession();
 	const accessToken = session?.accessToken;
+	const [budgetData, setBudgetData] = useState<BudgetForecastingData>();
+	const [isLoadingBudgetData, setIsLoadingBudgetData] = useState(true);
 
 	// Combines selected user names for display in the forecast summary.
 	const userNames = Array.isArray(selectedUsers)
@@ -24,11 +31,16 @@ export default function BudgetForecasting({
 			? 1
 			: 0;
 
-	// Retrieve and log the budget records whenever the selected users or period changes.
+	// Retrieve fresh budget records whenever the selected users or period changes.
 	useEffect(() => {
-		if (!accessToken) return;
+		if (!accessToken) {
+			setIsLoadingBudgetData(false);
+			return;
+		}
 
 		let isMounted = true;
+		setBudgetData(undefined);
+		setIsLoadingBudgetData(true);
 		const fetchBudgetForecastingData = async () => {
 			const retrievedBudgetData = await getBudgetForecastingData(accessToken, {
 				selectedUsers,
@@ -36,9 +48,12 @@ export default function BudgetForecasting({
 				selectedMonth,
 			});
 
-			// Log the returned expenses, incomes, and savings while this component is mounted.
-			if (isMounted && retrievedBudgetData) {
+			// Store the response only when it still belongs to the active filter selection.
+			if (isMounted) {
+				// Keep the fetched response available in the console for inspection.
 				console.log("Budget forecasting data:", retrievedBudgetData);
+				setBudgetData(retrievedBudgetData);
+				setIsLoadingBudgetData(false);
 			}
 		};
 
@@ -51,6 +66,32 @@ export default function BudgetForecasting({
 		};
 	}, [accessToken, selectedUsers, selectedYear, selectedMonth]);
 
+	// Combine regular expenses and savings into the expense card's display rows.
+	const expenseSummaryRecords: BudgetSummaryRecord[] = [
+		...(budgetData?.expensesData ?? []).map((expense) => ({
+			description: expense.Expense,
+			category: expense.Category,
+			importAmount: Number(expense.Import),
+			user: expense.User,
+		})),
+		...(budgetData?.savingsData ?? []).map((saving) => ({
+			description: saving.Saving,
+			category: saving.Category,
+			importAmount: Number(saving.Import),
+			user: saving.User,
+		})),
+	];
+
+	// Prepare income rows from the response without adding display logic to the card.
+	const incomeSummaryRecords: BudgetSummaryRecord[] = (
+		budgetData?.incomesData ?? []
+	).map((income) => ({
+		description: income.Income,
+		category: income.Category,
+		importAmount: Number(income.Import),
+		user: income.User,
+	}));
+
 	return (
 		<section className="rounded-lg bg-white p-6 shadow-md">
 			<h1 className="text-xl font-bold text-gray-800">Budget forecasting</h1>
@@ -60,6 +101,18 @@ export default function BudgetForecasting({
 			<p className="text-gray-700">
 				Period: {selectedMonth} {selectedYear}
 			</p>
+			{isLoadingBudgetData ? (
+				<p role="status" className="mt-4 text-sm text-gray-500">
+					Loading budget records...
+				</p>
+			) : (
+				<div className="mt-6">
+					<BudgetSummaryCard
+						expenseRecords={expenseSummaryRecords}
+						incomeRecords={incomeSummaryRecords}
+					/>
+				</div>
+			)}
 		</section>
 	);
 }
