@@ -5,6 +5,8 @@ import {
 	ExpensesData,
 	ForecastedExpenseData,
 	ForecastedExpensesResponse,
+	ForecastedIncomeData,
+	ForecastedIncomesResponse,
 	HashedPassword,
 	IncomesData,
 	SavingsData,
@@ -782,7 +784,7 @@ export async function getForecastedExpenses(
 
 	try {
 		const response = await fetch(
-			`${baseUrl}/api/budgetForecasting/forecastedExpense`,
+			`${baseUrl}/api/budgetForecasting/forecastedExpenses`,
 			{
 				headers: {
 					"Content-type": "application/json",
@@ -801,5 +803,37 @@ export async function getForecastedExpenses(
 		return forecastedExpenses.forecastedExpensesData;
 	} catch (error) {
 		console.error("There was a problem retrieving forecasted expenses:", error);
+	}
+}
+
+// Retrieves forecasted income records associated with the signed-in user's token.
+export async function getForecastedIncomes(
+	accessToken: string | undefined,
+): Promise<ForecastedIncomeData[] | undefined> {
+	if (!accessToken) {
+		console.error("Access token is missing or invalid.");
+		return;
+	}
+
+	try {
+		const response = await fetch(
+			`${baseUrl}/api/budgetForecasting/forecastedIncomes`,
+			{
+				headers: {
+					"Content-type": "application/json",
+					Authorization: `Bearer ${accessToken}`,
+				},
+			},
+		);
+		if (!response.ok) {
+			throw new Error(
+				`Failed to retrieve forecasted incomes: ${response.status}`,
+			);
+		}
+
+		const forecastedIncomes: ForecastedIncomesResponse = await response.json();
+		return forecastedIncomes.forecastedIncomesData;
+	} catch (error) {
+		console.error("There was a problem retrieving forecasted incomes:", error);
 	}
 }

@@ -137,3 +137,21 @@ export interface ForecastedExpensesResponse {
 	message: string;
 	forecastedExpensesData?: ForecastedExpenseData[];
 }
+
+// Represents a forecasted income returned by the authenticated forecasting API.
+export interface ForecastedIncomeData {
+	id: number;
+	for_income: string;
+	for_category: string;
+	for_import: number;
+	for_user: string;
+	for_year: number;
+	for_month: string;
+	for_userId: string | null;
+}
+
+// Defines the response structure returned when forecasted incomes are retrieved.
+export interface ForecastedIncomesResponse {
+	message: string;
+	forecastedIncomesData?: ForecastedIncomeData[];
+}
