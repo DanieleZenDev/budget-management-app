@@ -43,7 +43,9 @@ async function handler(
 			});
 
 			if (deleteResult.count === 0) {
-				return res.status(404).json({ message: "Forecasted expense not found" });
+				return res
+					.status(404)
+					.json({ message: "Forecasted expense not found" });
 			}
 
 			return res.status(200).json({
@@ -110,10 +112,11 @@ async function handler(
 		}
 
 		// Return the updated record with its decimal amount converted for JSON.
-		const updatedForecastedExpense =
-			await prisma.forecastedExpenses.findUnique({
+		const updatedForecastedExpense = await prisma.forecastedExpenses.findUnique(
+			{
 				where: { id: forecastedExpenseId },
-			});
+			},
+		);
 		if (!updatedForecastedExpense) {
 			return res.status(404).json({ message: "Forecasted expense not found" });
 		}
@@ -131,7 +134,6 @@ async function handler(
 			message: "Could not update forecasted expense",
 		});
 	}
-	return res.status(405).json({ message: "Method not allowed" });
 }
 
 export default verifyToken(handler);

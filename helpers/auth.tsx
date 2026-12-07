@@ -903,6 +903,38 @@ export async function updateForecastedExpenseById(
 	}
 }
 
+// Updates an existing forecasted income through the authenticated API.
+export async function updateForecastedIncomeById(
+	forecastedIncomeData: CreateForecastedIncomeInput,
+	forecastedIncomeId: number,
+	accessToken: string | undefined,
+): Promise<ForecastedIncomesResponse | undefined> {
+	if (!accessToken) {
+		console.error("Access token is missing or invalid.");
+		return;
+	}
+
+	try {
+		const response = await fetch(
+			`${baseUrl}/api/budgetForecasting/forecastedIncomes/${forecastedIncomeId}`,
+			{
+				method: "PUT",
+				headers: {
+					"Content-type": "application/json",
+					Authorization: `Bearer ${accessToken}`,
+				},
+				body: JSON.stringify(forecastedIncomeData),
+			},
+		);
+		if (!response.ok) {
+			throw new Error(`Failed to update forecasted income: ${response.status}`);
+		}
+		return (await response.json()) as ForecastedIncomesResponse;
+	} catch (error) {
+		console.error("There was a problem updating the forecasted income:", error);
+	}
+}
+
 // Deletes a forecasted expense by ID through the authenticated API.
 export async function deleteForecastedExpenseById(
 	forecastedExpenseId: number,
@@ -930,6 +962,36 @@ export async function deleteForecastedExpenseById(
 		return (await response.json()) as { message: string };
 	} catch (error) {
 		console.error("There was a problem deleting the forecasted expense:", error);
+	}
+}
+
+// Deletes a forecasted income by ID through the authenticated API.
+export async function deleteForecastedIncomeById(
+	forecastedIncomeId: number,
+	accessToken: string | undefined,
+): Promise<{ message: string } | undefined> {
+	if (!accessToken) {
+		console.error("Access token is missing or invalid.");
+		return;
+	}
+
+	try {
+		const response = await fetch(
+			`${baseUrl}/api/budgetForecasting/forecastedIncomes/${forecastedIncomeId}`,
+			{
+				method: "DELETE",
+				headers: {
+					"Content-type": "application/json",
+					Authorization: `Bearer ${accessToken}`,
+				},
+			},
+		);
+		if (!response.ok) {
+			throw new Error(`Failed to delete forecasted income: ${response.status}`);
+		}
+		return (await response.json()) as { message: string };
+	} catch (error) {
+		console.error("There was a problem deleting the forecasted income:", error);
 	}
 }
 
