@@ -67,6 +67,22 @@ export interface BudgetPanelData {
 	budgetOperation: string;
 }
 
+// Adds the database record ID to forecast summary fields for edit and delete actions.
+export interface ForecastedBudgetPanelData extends BudgetPanelData {
+	id: number;
+	forecastYear: number;
+	forecastMonth: string;
+}
+
+// Supplies the forecast record fields and forecast kind to its reusable card.
+export interface BudgetForecastingCardProps extends BudgetPanelData {
+	id: number;
+	forecastType: BudgetForecastingFormType;
+	forecastYear: number;
+	forecastMonth: string;
+	onForecastChanged: () => void;
+}
+
 // Shares the available user names returned by the budget forecasting endpoint.
 export interface BudgetForecastingUser {
 	Name: string;

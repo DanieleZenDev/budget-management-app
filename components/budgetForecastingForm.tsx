@@ -2,6 +2,7 @@ import {
 	BudgetForecastingFormProps,
 	BudgetForecastingFormType,
 	BudgetPanelData,
+	ForecastedBudgetPanelData,
 	CreateForecastedExpenseInput,
 	CreateForecastedIncomeInput,
 } from "@/types";
@@ -13,7 +14,7 @@ import {
 } from "@/helpers/auth";
 import { useSession } from "next-auth/react";
 import { useEffect, useMemo, useState } from "react";
-import BudgetDataPanel from "@/components/budget-data-panel";
+import BudgetForecastingCard from "@/components/budgetForecastingCard";
 
 // Renders the fields shared by both forecast types with type-specific labels.
 export default function BudgetForecastingForm({
@@ -29,7 +30,9 @@ export default function BudgetForecastingForm({
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [submitError, setSubmitError] = useState("");
 	const [submitSuccess, setSubmitSuccess] = useState("");
-	const [forecastSummaries, setForecastSummaries] = useState<BudgetPanelData[]>([]);
+	const [forecastSummaries, setForecastSummaries] = useState<
+		ForecastedBudgetPanelData[]
+	>([]);
 	const [isLoadingForecasts, setIsLoadingForecasts] = useState(true);
 	const [forecastLoadError, setForecastLoadError] = useState("");
 	const [isForecastSectionVisible, setIsForecastSectionVisible] = useState(true);
@@ -80,6 +83,9 @@ export default function BudgetForecastingForm({
 					);
 					setForecastSummaries(
 						matchingExpenses.map((expense) => ({
+							id: expense.id,
+							forecastYear: expense.for_year,
+							forecastMonth: expense.for_month,
 							budgetCategory: expense.for_category,
 							user: expense.for_user,
 							budgetImport: expense.for_import,
@@ -102,6 +108,9 @@ export default function BudgetForecastingForm({
 					);
 					setForecastSummaries(
 						matchingIncomes.map((income) => ({
+							id: income.id,
+							forecastYear: income.for_year,
+							forecastMonth: income.for_month,
 							budgetCategory: income.for_category,
 							user: income.for_user,
 							budgetImport: income.for_import,
@@ -131,6 +140,12 @@ export default function BudgetForecastingForm({
 		selectedUserNames,
 		selectedYear,
 	]);
+
+	// Refresh forecast cards and the overall budget after a card update or deletion.
+	const refreshForecastData = () => {
+		setForecastRefreshCount((currentCount) => currentCount + 1);
+		onForecastSaved();
+	};
 
 	// Submit the form to the endpoint that matches the selected forecast type.
 	const submitForecast = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -166,9 +181,8 @@ export default function BudgetForecastingForm({
 			}
 
 			setSubmitSuccess(createdForecast.message);
-			onForecastSaved();
 			setIsForecastSectionVisible(true);
-			setForecastRefreshCount((currentCount) => currentCount + 1);
+			refreshForecastData();
 			submittedForm.reset();
 		} catch (error) {
 			setSubmitError(
@@ -376,14 +390,23 @@ export default function BudgetForecastingForm({
 							{forecastLoadError}
 						</p>
 					) : forecastSummaries.length > 0 ? (
-						<div className="flex flex-col gap-3">
+						<ul
+							aria-label={`Forecasted ${forecastTypeLabel.toLowerCase()} records`}
+							tabIndex={0}
+							className="budget-summary-scrollbar mt-4 max-h-80 space-y-3 overflow-y-auto overscroll-contain pr-2 focus-visible:rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+						>
 							{forecastSummaries.map((forecastSummary, index) => (
-								<BudgetDataPanel
-									key={`${formType}-${forecastSummary.budgetOperation}-${index}`}
-									{...forecastSummary}
-								/>
+								<li
+									key={`${formType}-${forecastSummary.id}`}
+								>
+									<BudgetForecastingCard
+										forecastType={formType}
+										onForecastChanged={refreshForecastData}
+										{...forecastSummary}
+									/>
+								</li>
 							))}
-						</div>
+						</ul>
 					) : (
 						<p className="text-sm text-gray-500">
 							No forecast records for this user and period.
