@@ -24,4 +24,29 @@ body {
 	.text-balance {
 		text-wrap: balance;
 	}
+
+	/* Style summary list scrollbars to match the application's cyan accents. */
+	.budget-summary-scrollbar {
+		scrollbar-color: #67e8f9 #ecfeff;
+		scrollbar-width: thin;
+	}
+
+	.budget-summary-scrollbar::-webkit-scrollbar {
+		width: 8px;
+	}
+
+	.budget-summary-scrollbar::-webkit-scrollbar-track {
+		border-radius: 9999px;
+		background: #ecfeff;
+	}
+
+	.budget-summary-scrollbar::-webkit-scrollbar-thumb {
+		border: 2px solid #ecfeff;
+		border-radius: 9999px;
+		background: #67e8f9;
+	}
+
+	.budget-summary-scrollbar::-webkit-scrollbar-thumb:hover {
+		background: #0891b2;
+	}
 }

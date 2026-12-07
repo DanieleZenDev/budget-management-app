@@ -51,7 +51,11 @@ export default function BudgetSummaryCard({
 				<section className="rounded-lg bg-white p-6 shadow-md">
 					<h2 className="text-lg font-bold text-gray-800">Expenses</h2>
 					{expenseRecords.length > 0 ? (
-						<ul className="mt-4 space-y-3">
+						<ul
+							aria-label="Expenses and savings records"
+							tabIndex={0}
+							className="budget-summary-scrollbar mt-4 max-h-80 space-y-3 overflow-y-auto overscroll-contain pr-2 focus-visible:rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+						>
 							{expenseRecords.map((record, index) => (
 								<SummaryRecord key={`expense-${index}`} record={record} />
 							))}
@@ -66,7 +70,11 @@ export default function BudgetSummaryCard({
 				<section className="rounded-lg bg-white p-6 shadow-md">
 					<h2 className="text-lg font-bold text-gray-800">Incomes</h2>
 					{incomeRecords.length > 0 ? (
-						<ul className="mt-4 space-y-3">
+						<ul
+							aria-label="Income records"
+							tabIndex={0}
+							className="budget-summary-scrollbar mt-4 max-h-80 space-y-3 overflow-y-auto overscroll-contain pr-2 focus-visible:rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+						>
 							{incomeRecords.map((record, index) => (
 								<SummaryRecord key={`income-${index}`} record={record} />
 							))}
