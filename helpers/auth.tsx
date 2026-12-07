@@ -871,6 +871,68 @@ export async function postForecastedExpenseData(
 	}
 }
 
+// Updates an existing forecasted expense through the authenticated API.
+export async function updateForecastedExpenseById(
+	forecastedExpenseData: CreateForecastedExpenseInput,
+	forecastedExpenseId: number,
+	accessToken: string | undefined,
+): Promise<ForecastedExpensesResponse | undefined> {
+	if (!accessToken) {
+		console.error("Access token is missing or invalid.");
+		return;
+	}
+
+	try {
+		const response = await fetch(
+			`${baseUrl}/api/budgetForecasting/forecastedExpenses/${forecastedExpenseId}`,
+			{
+				method: "PUT",
+				headers: {
+					"Content-type": "application/json",
+					Authorization: `Bearer ${accessToken}`,
+				},
+				body: JSON.stringify(forecastedExpenseData),
+			},
+		);
+		if (!response.ok) {
+			throw new Error(`Failed to update forecasted expense: ${response.status}`);
+		}
+		return (await response.json()) as ForecastedExpensesResponse;
+	} catch (error) {
+		console.error("There was a problem updating the forecasted expense:", error);
+	}
+}
+
+// Deletes a forecasted expense by ID through the authenticated API.
+export async function deleteForecastedExpenseById(
+	forecastedExpenseId: number,
+	accessToken: string | undefined,
+): Promise<{ message: string } | undefined> {
+	if (!accessToken) {
+		console.error("Access token is missing or invalid.");
+		return;
+	}
+
+	try {
+		const response = await fetch(
+			`${baseUrl}/api/budgetForecasting/forecastedExpenses/${forecastedExpenseId}`,
+			{
+				method: "DELETE",
+				headers: {
+					"Content-type": "application/json",
+					Authorization: `Bearer ${accessToken}`,
+				},
+			},
+		);
+		if (!response.ok) {
+			throw new Error(`Failed to delete forecasted expense: ${response.status}`);
+		}
+		return (await response.json()) as { message: string };
+	} catch (error) {
+		console.error("There was a problem deleting the forecasted expense:", error);
+	}
+}
+
 // Creates a forecasted income using the authenticated user's token.
 export async function postForecastedIncomeData(
 	accessToken: string | undefined,
