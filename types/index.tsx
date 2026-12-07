@@ -119,3 +119,21 @@ export interface BudgetSummaryCardProps {
 	expenseRecords: BudgetSummaryRecord[];
 	incomeRecords: BudgetSummaryRecord[];
 }
+
+// Represents a forecasted expense returned by the authenticated forecasting API.
+export interface ForecastedExpenseData {
+	id: number;
+	for_expense: string;
+	for_category: string;
+	for_import: number;
+	for_user: string;
+	for_year: number;
+	for_month: string;
+	for_userId: string | null;
+}
+
+// Defines the response structure returned when forecasted expenses are retrieved.
+export interface ForecastedExpensesResponse {
+	message: string;
+	forecastedExpensesData?: ForecastedExpenseData[];
+}

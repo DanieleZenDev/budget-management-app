@@ -22,6 +22,8 @@ model User {
   expenses    Expenses[] 
   incomes     Incomes[]  
   savings     Savings[] 
+  forecastedExpenses ForecastedExpenses[]
+  forecastedIncomes  ForecastedIncomes[]
 }
 
 model Expenses {
@@ -58,4 +60,30 @@ model Savings {
   Month       String
   Year        Int
   User        String
+}
+
+// Stores forecasted expense records for a user and period.
+model ForecastedExpenses {
+  id           Int     @id @default(autoincrement())
+  user         User?   @relation(fields: [for_userId], references: [UserID])
+  for_expense  String
+  for_category String
+  for_import   Decimal @db.Decimal(10, 2)
+  for_user     String
+  for_year     Int
+  for_month    String
+  for_userId   String?
+}
+
+// Stores forecasted income records for a user and period.
+model ForecastedIncomes {
+  id           Int     @id @default(autoincrement())
+  user         User?   @relation(fields: [for_userId], references: [UserID])
+  for_income   String
+  for_category String
+  for_import   Decimal @db.Decimal(10, 2)
+  for_user     String
+  for_year     Int
+  for_month    String
+  for_userId   String?
 }

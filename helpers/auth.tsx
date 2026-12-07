@@ -3,6 +3,8 @@ import {
 	BudgetForecastingData,
 	BudgetForecastingQuery,
 	ExpensesData,
+	ForecastedExpenseData,
+	ForecastedExpensesResponse,
 	HashedPassword,
 	IncomesData,
 	SavingsData,
@@ -766,5 +768,38 @@ export async function getBudgetForecastingData(
 		return forecastingData;
 	} catch (error) {
 		console.error("There was a problem retrieving the forecast data:", error);
+	}
+}
+
+// Retrieves forecasted expense records associated with the signed-in user's token.
+export async function getForecastedExpenses(
+	accessToken: string | undefined,
+): Promise<ForecastedExpenseData[] | undefined> {
+	if (!accessToken) {
+		console.error("Access token is missing or invalid.");
+		return;
+	}
+
+	try {
+		const response = await fetch(
+			`${baseUrl}/api/budgetForecasting/forecastedExpense`,
+			{
+				headers: {
+					"Content-type": "application/json",
+					Authorization: `Bearer ${accessToken}`,
+				},
+			},
+		);
+		if (!response.ok) {
+			throw new Error(
+				`Failed to retrieve forecasted expenses: ${response.status}`,
+			);
+		}
+
+		const forecastedExpenses: ForecastedExpensesResponse =
+			await response.json();
+		return forecastedExpenses.forecastedExpensesData;
+	} catch (error) {
+		console.error("There was a problem retrieving forecasted expenses:", error);
 	}
 }
