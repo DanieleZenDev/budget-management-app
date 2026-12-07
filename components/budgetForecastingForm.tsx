@@ -1,15 +1,19 @@
 import {
 	BudgetForecastingFormProps,
 	BudgetForecastingFormType,
+	BudgetPanelData,
 	CreateForecastedExpenseInput,
 	CreateForecastedIncomeInput,
 } from "@/types";
 import {
+	getForecastedExpenses,
+	getForecastedIncomes,
 	postForecastedExpenseData,
 	postForecastedIncomeData,
 } from "@/helpers/auth";
 import { useSession } from "next-auth/react";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import BudgetDataPanel from "@/components/budget-data-panel";
 
 // Renders the fields shared by both forecast types with type-specific labels.
 export default function BudgetForecastingForm({
@@ -24,6 +28,11 @@ export default function BudgetForecastingForm({
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [submitError, setSubmitError] = useState("");
 	const [submitSuccess, setSubmitSuccess] = useState("");
+	const [forecastSummaries, setForecastSummaries] = useState<BudgetPanelData[]>([]);
+	const [isLoadingForecasts, setIsLoadingForecasts] = useState(true);
+	const [forecastLoadError, setForecastLoadError] = useState("");
+	const [isForecastSectionVisible, setIsForecastSectionVisible] = useState(true);
+	const [forecastRefreshCount, setForecastRefreshCount] = useState(0);
 
 	// Select the matching description label and database field for each forecast type.
 	const isExpenseForm = formType === "expense";
@@ -32,10 +41,95 @@ export default function BudgetForecastingForm({
 		expense: "for_expense",
 		income: "for_income",
 	};
-	const selectedUserNames = Array.isArray(selectedUsers)
-		? selectedUsers
-		: [selectedUsers];
+	const selectedUserNames = useMemo(
+		() => (Array.isArray(selectedUsers) ? selectedUsers : [selectedUsers]),
+		[selectedUsers],
+	);
 	const primaryUser = selectedUserNames[0] ?? "";
+
+	// Retrieve saved forecasts for the active type and selected user period.
+	useEffect(() => {
+		let isMounted = true;
+		setForecastSummaries([]);
+		setForecastLoadError("");
+		setIsLoadingForecasts(true);
+		setIsForecastSectionVisible(true);
+
+		const loadForecastSummaries = async () => {
+			if (!accessToken) {
+				setForecastLoadError("Sign in to load forecast records.");
+				setIsLoadingForecasts(false);
+				return;
+			}
+
+			try {
+				if (isExpenseForm) {
+					const forecastedExpenses = await getForecastedExpenses(accessToken);
+					if (!isMounted) return;
+					if (!forecastedExpenses) {
+						setForecastLoadError("Unable to load forecasted expenses.");
+						return;
+					}
+
+					const matchingExpenses = forecastedExpenses.filter(
+						(expense) =>
+							selectedUserNames.includes(expense.for_user) &&
+							expense.for_year === selectedYear &&
+							expense.for_month === selectedMonth,
+					);
+					setForecastSummaries(
+						matchingExpenses.map((expense) => ({
+							budgetCategory: expense.for_category,
+							user: expense.for_user,
+							budgetImport: expense.for_import,
+							budgetOperation: expense.for_expense,
+						})),
+					);
+				} else {
+					const forecastedIncomes = await getForecastedIncomes(accessToken);
+					if (!isMounted) return;
+					if (!forecastedIncomes) {
+						setForecastLoadError("Unable to load forecasted incomes.");
+						return;
+					}
+
+					const matchingIncomes = forecastedIncomes.filter(
+						(income) =>
+							selectedUserNames.includes(income.for_user) &&
+							income.for_year === selectedYear &&
+							income.for_month === selectedMonth,
+					);
+					setForecastSummaries(
+						matchingIncomes.map((income) => ({
+							budgetCategory: income.for_category,
+							user: income.for_user,
+							budgetImport: income.for_import,
+							budgetOperation: income.for_income,
+						})),
+					);
+				}
+			} catch (error) {
+				if (isMounted) {
+					console.error("Error loading forecast records:", error);
+					setForecastLoadError("Unable to load forecast records.");
+				}
+			} finally {
+				if (isMounted) setIsLoadingForecasts(false);
+			}
+		};
+
+		loadForecastSummaries();
+		return () => {
+			isMounted = false;
+		};
+	}, [
+		accessToken,
+		forecastRefreshCount,
+		isExpenseForm,
+		selectedMonth,
+		selectedUserNames,
+		selectedYear,
+	]);
 
 	// Submit the form to the endpoint that matches the selected forecast type.
 	const submitForecast = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -58,14 +152,12 @@ export default function BudgetForecastingForm({
 			const createdForecast = isExpenseForm
 				? await postForecastedExpenseData(accessToken, {
 						...commonForecastFields,
-						for_expense: String(
-							formData.get("for_expense") ?? "",
-						).trim(),
-				  } satisfies CreateForecastedExpenseInput)
+						for_expense: String(formData.get("for_expense") ?? "").trim(),
+					} satisfies CreateForecastedExpenseInput)
 				: await postForecastedIncomeData(accessToken, {
 						...commonForecastFields,
 						for_income: String(formData.get("for_income") ?? "").trim(),
-				  } satisfies CreateForecastedIncomeInput);
+					} satisfies CreateForecastedIncomeInput);
 
 			if (!createdForecast) {
 				setSubmitError("Unable to save this forecast. Please try again.");
@@ -73,10 +165,14 @@ export default function BudgetForecastingForm({
 			}
 
 			setSubmitSuccess(createdForecast.message);
+			setIsForecastSectionVisible(true);
+			setForecastRefreshCount((currentCount) => currentCount + 1);
 			submittedForm.reset();
 		} catch (error) {
 			setSubmitError(
-				error instanceof Error ? error.message : "Unable to save this forecast.",
+				error instanceof Error
+					? error.message
+					: "Unable to save this forecast.",
 			);
 		} finally {
 			setIsSubmitting(false);
@@ -103,10 +199,7 @@ export default function BudgetForecastingForm({
 				</button>
 			</div>
 
-			<form
-				className="grid gap-4 md:grid-cols-2"
-				onSubmit={submitForecast}
-			>
+			<form className="grid gap-4 md:grid-cols-2" onSubmit={submitForecast}>
 				<div>
 					<label
 						htmlFor="forecast-description"
@@ -219,7 +312,9 @@ export default function BudgetForecastingForm({
 						disabled={isSubmitting}
 						className="rounded-md bg-cyan-700 px-5 py-2 font-semibold text-white shadow-sm transition hover:bg-cyan-800 disabled:cursor-not-allowed disabled:opacity-60"
 					>
-						{isSubmitting ? "Saving..." : `Save forecasted ${forecastTypeLabel.toLowerCase()}`}
+						{isSubmitting
+							? "Saving..."
+							: `Save forecasted ${forecastTypeLabel.toLowerCase()}`}
 					</button>
 				</div>
 				{submitError && (
@@ -233,6 +328,47 @@ export default function BudgetForecastingForm({
 					</p>
 				)}
 			</form>
+
+			{/* Display saved forecasts for the active type in a dismissible section. */}
+			{isForecastSectionVisible && (
+				<section className="mt-6 rounded-xl border border-cyan-100 bg-gradient-to-br from-cyan-50 via-white to-blue-50 p-5 shadow-sm">
+					<div className="mb-4 flex items-center justify-between gap-4">
+						<h3 className="font-bold text-gray-800">
+							Forecasted {forecastTypeLabel}s
+						</h3>
+						<button
+							type="button"
+							onClick={() => setIsForecastSectionVisible(false)}
+							aria-label={`Close forecasted ${forecastTypeLabel.toLowerCase()} section`}
+							className="rounded-md px-3 py-1 text-sm font-semibold text-gray-600 transition hover:bg-white hover:text-gray-900"
+						>
+							Close
+						</button>
+					</div>
+					{isLoadingForecasts ? (
+						<p role="status" className="text-sm text-gray-500">
+							Loading forecast records...
+						</p>
+					) : forecastLoadError ? (
+						<p role="alert" className="text-sm text-red-600">
+							{forecastLoadError}
+						</p>
+					) : forecastSummaries.length > 0 ? (
+						<div className="flex flex-col gap-3">
+							{forecastSummaries.map((forecastSummary, index) => (
+								<BudgetDataPanel
+									key={`${formType}-${forecastSummary.budgetOperation}-${index}`}
+									{...forecastSummary}
+								/>
+							))}
+						</div>
+					) : (
+						<p className="text-sm text-gray-500">
+							No forecast records for this user and period.
+						</p>
+					)}
+				</section>
+			)}
 		</section>
 	);
 }
