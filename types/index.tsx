@@ -177,4 +177,5 @@ export type BudgetForecastingFormType = "expense" | "income";
 export interface BudgetForecastingFormProps extends BudgetForecastingFilters {
 	formType: BudgetForecastingFormType;
 	onClose: () => void;
+	onForecastSaved: () => void;
 }

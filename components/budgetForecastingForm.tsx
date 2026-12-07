@@ -22,6 +22,7 @@ export default function BudgetForecastingForm({
 	selectedYear,
 	selectedMonth,
 	onClose,
+	onForecastSaved,
 }: BudgetForecastingFormProps) {
 	const { data: session } = useSession();
 	const accessToken = session?.accessToken;
@@ -165,6 +166,7 @@ export default function BudgetForecastingForm({
 			}
 
 			setSubmitSuccess(createdForecast.message);
+			onForecastSaved();
 			setIsForecastSectionVisible(true);
 			setForecastRefreshCount((currentCount) => currentCount + 1);
 			submittedForm.reset();

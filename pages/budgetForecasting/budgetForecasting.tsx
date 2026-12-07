@@ -1,4 +1,8 @@
-import { getBudgetForecastingData } from "@/helpers/auth";
+import {
+	getBudgetForecastingData,
+	getForecastedExpenses,
+	getForecastedIncomes,
+} from "@/helpers/auth";
 import BudgetSummaryCard from "@/components/budgetSummaryCard";
 import BudgetForecastingForm from "@/components/budgetForecastingForm";
 import {
@@ -6,6 +10,8 @@ import {
 	BudgetForecastingData,
 	BudgetForecastingFilters,
 	BudgetSummaryRecord,
+	ForecastedExpenseData,
+	ForecastedIncomeData,
 } from "@/types";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
@@ -20,6 +26,14 @@ export default function BudgetForecasting({
 	const accessToken = session?.accessToken;
 	const [budgetData, setBudgetData] = useState<BudgetForecastingData>();
 	const [isLoadingBudgetData, setIsLoadingBudgetData] = useState(true);
+	const [forecastedExpenses, setForecastedExpenses] = useState<
+		ForecastedExpenseData[]
+	>([]);
+	const [forecastedIncomes, setForecastedIncomes] = useState<
+		ForecastedIncomeData[]
+	>([]);
+	const [isLoadingForecastData, setIsLoadingForecastData] = useState(true);
+	const [forecastRefreshCount, setForecastRefreshCount] = useState(0);
 	const [activeForecastForm, setActiveForecastForm] =
 		useState<BudgetForecastingFormType | null>(null);
 
@@ -70,6 +84,35 @@ export default function BudgetForecasting({
 		};
 	}, [accessToken, selectedUsers, selectedYear, selectedMonth]);
 
+	// Retrieve saved forecasts whenever the active user and period selection changes.
+	useEffect(() => {
+		if (!accessToken) {
+			setForecastedExpenses([]);
+			setForecastedIncomes([]);
+			setIsLoadingForecastData(false);
+			return;
+		}
+
+		let isMounted = true;
+		setIsLoadingForecastData(true);
+		const fetchForecastData = async () => {
+			const [retrievedExpenses, retrievedIncomes] = await Promise.all([
+				getForecastedExpenses(accessToken),
+				getForecastedIncomes(accessToken),
+			]);
+
+			if (!isMounted) return;
+			setForecastedExpenses(retrievedExpenses ?? []);
+			setForecastedIncomes(retrievedIncomes ?? []);
+			setIsLoadingForecastData(false);
+		};
+
+		fetchForecastData();
+		return () => {
+			isMounted = false;
+		};
+	}, [accessToken, forecastRefreshCount]);
+
 	// Combine regular expenses and savings into the expense card's display rows.
 	const expenseSummaryRecords: BudgetSummaryRecord[] = [
 		...(budgetData?.expensesData ?? []).map((expense) => ({
@@ -95,6 +138,46 @@ export default function BudgetForecasting({
 		importAmount: Number(income.Import),
 		user: income.User,
 	}));
+
+	// Keep forecast records limited to the currently selected users and period.
+	const selectedUserNames = Array.isArray(selectedUsers)
+		? selectedUsers
+		: [selectedUsers];
+	const matchingForecastedExpenses = forecastedExpenses.filter(
+		(expense) =>
+			selectedUserNames.includes(expense.for_user) &&
+			expense.for_year === selectedYear &&
+			expense.for_month === selectedMonth,
+	);
+	const matchingForecastedIncomes = forecastedIncomes.filter(
+		(income) =>
+			selectedUserNames.includes(income.for_user) &&
+			income.for_year === selectedYear &&
+			income.for_month === selectedMonth,
+	);
+
+	// Add the forecasted net balance to the actual total shown in the summary card.
+	const actualIncomeTotal = incomeSummaryRecords.reduce(
+		(total, income) => total + (income.importAmount ?? 0),
+		0,
+	);
+	const actualExpenseTotal = expenseSummaryRecords.reduce(
+		(total, expense) => total + (expense.importAmount ?? 0),
+		0,
+	);
+	const forecastedIncomeTotal = matchingForecastedIncomes.reduce(
+		(total, income) => total + Number(income.for_import || 0),
+		0,
+	);
+	const forecastedExpenseTotal = matchingForecastedExpenses.reduce(
+		(total, expense) => total + Number(expense.for_import || 0),
+		0,
+	);
+	const forecastedBudgetTotal =
+		actualIncomeTotal -
+		actualExpenseTotal +
+		forecastedIncomeTotal -
+		forecastedExpenseTotal;
 
 	return (
 		<section className="rounded-lg bg-white p-6 shadow-md">
@@ -155,9 +238,24 @@ export default function BudgetForecasting({
 						selectedYear={selectedYear}
 						selectedMonth={selectedMonth}
 						onClose={() => setActiveForecastForm(null)}
+						onForecastSaved={() =>
+							setForecastRefreshCount((count) => count + 1)
+						}
 					/>
 				</div>
 			)}
+
+			{/* Display the actual budget plus the net forecasted income and expenses. */}
+			<section className="mt-8 rounded-lg border border-cyan-100 bg-cyan-50 p-5 text-right shadow-sm">
+				<p className="text-sm font-semibold uppercase tracking-wide text-gray-600">
+					Forecasted total budget
+				</p>
+				<p className="mt-1 text-2xl font-bold text-cyan-800">
+					{isLoadingBudgetData || isLoadingForecastData
+						? "Loading..."
+						: `${forecastedBudgetTotal.toFixed(2)}€`}
+				</p>
+			</section>
 		</section>
 	);
 }
