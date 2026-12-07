@@ -96,6 +96,29 @@ const HomePage = () => {
 						</Link>
 					</div>
 
+					{/* BUDGET FORECASTING SECTION */}
+					<section className="mb-16 overflow-hidden rounded-xl border border-cyan-100 bg-gradient-to-br from-cyan-50 via-white to-blue-50 p-8 shadow-lg md:p-12">
+						<div className="max-w-3xl">
+							<p className="mb-3 text-sm font-bold uppercase tracking-wider text-cyan-700">
+								Plan ahead
+							</p>
+							<h2 className="mb-4 text-3xl font-bold text-gray-900">
+								Budget Forecasting
+							</h2>
+							<p className="mb-7 text-lg leading-relaxed text-gray-600">
+								Compare your actual income, expenses, and savings with forecasted
+								income and expenses. Choose users and a period to see how planned
+								activity could affect your overall budget.
+							</p>
+							<Link
+								href="/budgetForecasting"
+								className="inline-flex items-center rounded-lg bg-cyan-700 px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-cyan-800 focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:ring-offset-2"
+							>
+								Open Budget Forecasting <span className="ml-2" aria-hidden="true">→</span>
+							</Link>
+						</div>
+					</section>
+
 					{/* KEY FEATURES */}
 					<div className="mb-16">
 						<h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">
