@@ -329,9 +329,29 @@ export default function BudgetForecastingForm({
 				)}
 			</form>
 
+			{/* Keep a dedicated control below the form to open or hide forecast cards. */}
+			<div className="mt-5">
+				<button
+					type="button"
+					onClick={() =>
+						setIsForecastSectionVisible((isVisible) => !isVisible)
+					}
+					aria-expanded={isForecastSectionVisible}
+					aria-controls="forecast-records-section"
+					className="rounded-md bg-cyan-700 px-5 py-2 font-semibold text-white shadow-sm transition hover:bg-cyan-800 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2"
+				>
+					{isForecastSectionVisible
+						? `Hide forecasted ${forecastTypeLabel.toLowerCase()}`
+						: `Show forecasted ${forecastTypeLabel.toLowerCase()}`}
+				</button>
+			</div>
+
 			{/* Display saved forecasts for the active type in a dismissible section. */}
 			{isForecastSectionVisible && (
-				<section className="mt-6 rounded-xl border border-cyan-100 bg-gradient-to-br from-cyan-50 via-white to-blue-50 p-5 shadow-sm">
+				<section
+					id="forecast-records-section"
+					className="mt-6 rounded-xl border border-cyan-100 bg-gradient-to-br from-cyan-50 via-white to-blue-50 p-5 shadow-sm"
+				>
 					<div className="mb-4 flex items-center justify-between gap-4">
 						<h3 className="font-bold text-gray-800">
 							Forecasted {forecastTypeLabel}s
