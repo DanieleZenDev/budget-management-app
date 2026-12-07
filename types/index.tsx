@@ -136,7 +136,14 @@ export interface ForecastedExpenseData {
 export interface ForecastedExpensesResponse {
 	message: string;
 	forecastedExpensesData?: ForecastedExpenseData[];
+	forecastedExpenseData?: ForecastedExpenseData;
 }
+
+// Contains the user-editable fields required to create a forecasted expense.
+export type CreateForecastedExpenseInput = Omit<
+	ForecastedExpenseData,
+	"id" | "for_userId"
+>;
 
 // Represents a forecasted income returned by the authenticated forecasting API.
 export interface ForecastedIncomeData {
@@ -154,4 +161,20 @@ export interface ForecastedIncomeData {
 export interface ForecastedIncomesResponse {
 	message: string;
 	forecastedIncomesData?: ForecastedIncomeData[];
+	forecastedIncomeData?: ForecastedIncomeData;
+}
+
+// Contains the user-editable fields required to create a forecasted income.
+export type CreateForecastedIncomeInput = Omit<
+	ForecastedIncomeData,
+	"id" | "for_userId"
+>;
+
+// Selects which forecast type the reusable budget forecasting form displays.
+export type BudgetForecastingFormType = "expense" | "income";
+
+// Provides the selected filters and close action to the dynamic forecast form.
+export interface BudgetForecastingFormProps extends BudgetForecastingFilters {
+	formType: BudgetForecastingFormType;
+	onClose: () => void;
 }

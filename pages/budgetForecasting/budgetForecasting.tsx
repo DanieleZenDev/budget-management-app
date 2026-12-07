@@ -1,6 +1,8 @@
 import { getBudgetForecastingData } from "@/helpers/auth";
 import BudgetSummaryCard from "@/components/budgetSummaryCard";
+import BudgetForecastingForm from "@/components/budgetForecastingForm";
 import {
+	BudgetForecastingFormType,
 	BudgetForecastingData,
 	BudgetForecastingFilters,
 	BudgetSummaryRecord,
@@ -18,6 +20,8 @@ export default function BudgetForecasting({
 	const accessToken = session?.accessToken;
 	const [budgetData, setBudgetData] = useState<BudgetForecastingData>();
 	const [isLoadingBudgetData, setIsLoadingBudgetData] = useState(true);
+	const [activeForecastForm, setActiveForecastForm] =
+		useState<BudgetForecastingFormType | null>(null);
 
 	// Combines selected user names for display in the forecast summary.
 	const userNames = Array.isArray(selectedUsers)
@@ -110,6 +114,47 @@ export default function BudgetForecasting({
 					<BudgetSummaryCard
 						expenseRecords={expenseSummaryRecords}
 						incomeRecords={incomeSummaryRecords}
+					/>
+				</div>
+			)}
+
+			{/* Opens the matching forecast form from a distinct, card-style action. */}
+			<div className="mt-8 grid gap-4 sm:grid-cols-2">
+				<button
+					type="button"
+					onClick={() => setActiveForecastForm("expense")}
+					className="rounded-lg border border-cyan-200 bg-cyan-50 p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-cyan-400 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2"
+				>
+					<span className="block text-lg font-bold text-cyan-900">
+						Forecasted Expenses
+					</span>
+					<span className="mt-1 block text-sm text-cyan-800">
+						Create an expense forecast for the selected period.
+					</span>
+				</button>
+				<button
+					type="button"
+					onClick={() => setActiveForecastForm("income")}
+					className="rounded-lg border border-blue-200 bg-blue-50 p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+				>
+					<span className="block text-lg font-bold text-blue-900">
+						Forecasted Incomes
+					</span>
+					<span className="mt-1 block text-sm text-blue-800">
+						Create an income forecast for the selected period.
+					</span>
+				</button>
+			</div>
+
+			{/* Displays the selected forecast form below the actions. */}
+			{activeForecastForm && (
+				<div className="mt-6">
+					<BudgetForecastingForm
+						formType={activeForecastForm}
+						selectedUsers={selectedUsers}
+						selectedYear={selectedYear}
+						selectedMonth={selectedMonth}
+						onClose={() => setActiveForecastForm(null)}
 					/>
 				</div>
 			)}

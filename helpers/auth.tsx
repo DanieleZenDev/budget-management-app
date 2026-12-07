@@ -2,6 +2,8 @@ import {
 	BudgetForecastingUser,
 	BudgetForecastingData,
 	BudgetForecastingQuery,
+	CreateForecastedExpenseInput,
+	CreateForecastedIncomeInput,
 	ExpensesData,
 	ForecastedExpenseData,
 	ForecastedExpensesResponse,
@@ -835,5 +837,67 @@ export async function getForecastedIncomes(
 		return forecastedIncomes.forecastedIncomesData;
 	} catch (error) {
 		console.error("There was a problem retrieving forecasted incomes:", error);
+	}
+}
+
+// Creates a forecasted expense using the authenticated user's token.
+export async function postForecastedExpenseData(
+	accessToken: string | undefined,
+	forecastedExpenseData: CreateForecastedExpenseInput,
+): Promise<ForecastedExpensesResponse | undefined> {
+	if (!accessToken) {
+		console.error("Access token is missing or invalid.");
+		return;
+	}
+
+	try {
+		const response = await fetch(
+			`${baseUrl}/api/budgetForecasting/forecastedExpenses`,
+			{
+				method: "POST",
+				headers: {
+					"Content-type": "application/json",
+					Authorization: `Bearer ${accessToken}`,
+				},
+				body: JSON.stringify(forecastedExpenseData),
+			},
+		);
+		if (!response.ok) {
+			throw new Error(`Failed to create forecasted expense: ${response.status}`);
+		}
+		return (await response.json()) as ForecastedExpensesResponse;
+	} catch (error) {
+		console.error("There was a problem creating the forecasted expense:", error);
+	}
+}
+
+// Creates a forecasted income using the authenticated user's token.
+export async function postForecastedIncomeData(
+	accessToken: string | undefined,
+	forecastedIncomeData: CreateForecastedIncomeInput,
+): Promise<ForecastedIncomesResponse | undefined> {
+	if (!accessToken) {
+		console.error("Access token is missing or invalid.");
+		return;
+	}
+
+	try {
+		const response = await fetch(
+			`${baseUrl}/api/budgetForecasting/forecastedIncomes`,
+			{
+				method: "POST",
+				headers: {
+					"Content-type": "application/json",
+					Authorization: `Bearer ${accessToken}`,
+				},
+				body: JSON.stringify(forecastedIncomeData),
+			},
+		);
+		if (!response.ok) {
+			throw new Error(`Failed to create forecasted income: ${response.status}`);
+		}
+		return (await response.json()) as ForecastedIncomesResponse;
+	} catch (error) {
+		console.error("There was a problem creating the forecasted income:", error);
 	}
 }
