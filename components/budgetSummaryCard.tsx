@@ -1,12 +1,10 @@
-import {
-	BudgetSummaryCardProps,
-	BudgetSummaryRecordProps,
-} from "@/types";
+import { BudgetSummaryCardProps, BudgetSummaryRecordProps } from "@/types";
 
 // Renders one budget record consistently and safely handles optional values.
 function SummaryRecord({ record }: BudgetSummaryRecordProps) {
 	const formattedImport =
-		typeof record.importAmount === "number" && Number.isFinite(record.importAmount)
+		typeof record.importAmount === "number" &&
+		Number.isFinite(record.importAmount)
 			? `${record.importAmount.toFixed(2)}€`
 			: "—";
 
@@ -35,36 +33,59 @@ export default function BudgetSummaryCard({
 	expenseRecords,
 	incomeRecords,
 }: BudgetSummaryCardProps) {
-	return (
-		<div className="grid gap-6 md:grid-cols-2">
-			<section className="rounded-lg bg-white p-6 shadow-md">
-				<h2 className="text-lg font-bold text-gray-800">Expenses</h2>
-				{expenseRecords.length > 0 ? (
-					<ul className="mt-4 space-y-3">
-						{expenseRecords.map((record, index) => (
-							<SummaryRecord key={`expense-${index}`} record={record} />
-						))}
-					</ul>
-				) : (
-					<p className="mt-4 text-sm text-gray-500">
-						No expenses or savings found for this period.
-					</p>
-				)}
-			</section>
+	// Calculate the net budget from the currently displayed income and expense records.
+	const totalIncome = incomeRecords.reduce(
+		(total, record) => total + (record.importAmount ?? 0),
+		0,
+	);
+	const totalExpenses = expenseRecords.reduce(
+		(total, record) => total + (record.importAmount ?? 0),
+		0,
+	);
 
-			<section className="rounded-lg bg-white p-6 shadow-md">
-				<h2 className="text-lg font-bold text-gray-800">Incomes</h2>
-				{incomeRecords.length > 0 ? (
-					<ul className="mt-4 space-y-3">
-						{incomeRecords.map((record, index) => (
-							<SummaryRecord key={`income-${index}`} record={record} />
-						))}
-					</ul>
-				) : (
-					<p className="mt-4 text-sm text-gray-500">
-						No incomes found for this period.
-					</p>
-				)}
+	const totalBudget = totalIncome - totalExpenses;
+
+	return (
+		<div className="space-y-6">
+			<div className="grid gap-6 md:grid-cols-2">
+				<section className="rounded-lg bg-white p-6 shadow-md">
+					<h2 className="text-lg font-bold text-gray-800">Expenses</h2>
+					{expenseRecords.length > 0 ? (
+						<ul className="mt-4 space-y-3">
+							{expenseRecords.map((record, index) => (
+								<SummaryRecord key={`expense-${index}`} record={record} />
+							))}
+						</ul>
+					) : (
+						<p className="mt-4 text-sm text-gray-500">
+							No expenses or savings found for this period.
+						</p>
+					)}
+				</section>
+
+				<section className="rounded-lg bg-white p-6 shadow-md">
+					<h2 className="text-lg font-bold text-gray-800">Incomes</h2>
+					{incomeRecords.length > 0 ? (
+						<ul className="mt-4 space-y-3">
+							{incomeRecords.map((record, index) => (
+								<SummaryRecord key={`income-${index}`} record={record} />
+							))}
+						</ul>
+					) : (
+						<p className="mt-4 text-sm text-gray-500">
+							No incomes found for this period.
+						</p>
+					)}
+				</section>
+			</div>
+
+			<section className="rounded-lg border border-cyan-100 bg-cyan-50 p-5 text-right shadow-sm">
+				<p className="text-sm font-semibold uppercase tracking-wide text-gray-600">
+					Total budget
+				</p>
+				<p className="mt-1 text-2xl font-bold text-cyan-800">
+					{totalBudget.toFixed(2)}€
+				</p>
 			</section>
 		</div>
 	);

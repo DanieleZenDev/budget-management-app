@@ -15,6 +15,7 @@ async function handler(
 	}
 
 	const userId = req.userId.id;
+
 	// Validate the selected names and period before querying the database.
 	const { users, year, month } = req.query;
 
