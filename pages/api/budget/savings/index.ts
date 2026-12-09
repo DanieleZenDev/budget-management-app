@@ -1,8 +1,7 @@
+import { prisma } from "@/lib/prisma";
 import { NextApiRequest, NextApiResponse } from "next";
-import { PrismaClient } from "@prisma/client";
 import { SavingsData } from "@/types";
 import verifyToken from "@/pages/middlewares/verifyUserToken";
-const prisma = new PrismaClient();
 type Savings = {
 	message: string;
 	savingsData?: SavingsData | SavingsData[];

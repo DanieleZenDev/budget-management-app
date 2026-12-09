@@ -1,9 +1,8 @@
+import { prisma } from "@/lib/prisma";
 import { NextApiRequest, NextApiResponse } from "next";
-import { PrismaClient } from "@prisma/client";
 import { ExpensesData } from "@/types";
 import verifyToken from "@/pages/middlewares/verifyUserToken";
 
-const prisma = new PrismaClient();
 type Expenses = {
 	message: string;
 	expensesData?: ExpensesData | ExpensesData[];

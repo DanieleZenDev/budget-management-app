@@ -1,9 +1,7 @@
+import { prisma } from "@/lib/prisma";
 import verifyToken from "@/pages/middlewares/verifyUserToken";
 import { BudgetForecastingData } from "@/types";
-import { PrismaClient } from "@prisma/client";
 import { NextApiRequest, NextApiResponse } from "next";
-
-const prisma = new PrismaClient();
 
 // Retrieves budget records matching the selected user names, year, and month.
 async function handler(

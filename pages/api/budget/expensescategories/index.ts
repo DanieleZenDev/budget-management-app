@@ -1,8 +1,6 @@
+import { prisma } from "@/lib/prisma";
 import verifyToken from "@/pages/middlewares/verifyUserToken";
-import { PrismaClient } from "@prisma/client";
 import { NextApiRequest, NextApiResponse } from "next/types";
-
-const prisma = new PrismaClient();
 
 type ResponseType = {
 	message: string;

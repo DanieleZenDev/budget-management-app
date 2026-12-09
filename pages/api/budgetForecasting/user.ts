@@ -1,8 +1,6 @@
+import { prisma } from "@/lib/prisma";
 import verifyToken from "@/pages/middlewares/verifyUserToken";
-import { PrismaClient } from "@prisma/client";
 import { NextApiRequest, NextApiResponse } from "next";
-
-const prisma = new PrismaClient();
 
 // Returns the distinct, non-empty user names available for budget forecasting.
 async function handler(req: NextApiRequest, res: NextApiResponse) {

@@ -1,9 +1,8 @@
+import { prisma } from "@/lib/prisma";
 import { NextApiRequest, NextApiResponse } from "next";
-import { PrismaClient } from "@prisma/client";
 import { hashPassword } from "@/helpers/auth";
 import { UserData } from "@/types";
 import { SignJWT } from "jose";
-const prisma = new PrismaClient();
 
 type Data = {
 	message: string | string[];

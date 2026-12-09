@@ -1,5 +1,5 @@
+import { prisma } from "@/lib/prisma";
 import generateUniqueId, { verifyPassword } from "@/helpers/auth";
-import { PrismaClient } from "@prisma/client";
 import NextAuth, { User } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { SignJWT } from "jose";
@@ -13,8 +13,6 @@ declare module "next-auth" {
 		accessToken?: string;
 	}
 }
-
-const prisma = new PrismaClient();
 
 export default NextAuth({
 	providers: [

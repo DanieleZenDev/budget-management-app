@@ -1,12 +1,10 @@
+import { prisma } from "@/lib/prisma";
 import verifyToken from "@/pages/middlewares/verifyUserToken";
 import {
 	CreateForecastedExpenseInput,
 	ForecastedExpensesResponse,
 } from "@/types";
-import { PrismaClient } from "@prisma/client";
 import { NextApiRequest, NextApiResponse } from "next";
-
-const prisma = new PrismaClient();
 
 // Updates or deletes a forecasted expense only when it belongs to the authenticated user.
 async function handler(
